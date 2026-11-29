@@ -61,7 +61,7 @@ export default function DashboardHomePage() {
               <Sparkles className="h-3.5 w-3.5" /> Spatial Health Workspace
             </span>
             <h1 className="text-2xl font-extrabold tracking-tight text-[#18213A] sm:text-3xl">
-              Hello, {user?.name || "Patient"} 👋
+              Hello, {user?.name || "Patient"}
             </h1>
             <p className="text-xs leading-relaxed text-slate-600 sm:text-sm">
               Start an instant voice consultation with Dr. Jynex, upload lab reports or symptom photos, and generate structured clinical intake summaries.
