@@ -385,23 +385,23 @@ export default function VoiceConsultationPage() {
   };
 
   return (
-    <div className="mx-auto flex h-[calc(100vh-5.5rem)] max-w-[1480px] flex-col gap-3 overflow-hidden">
+    <div className="mx-auto flex h-[calc(100vh-5.5rem)] max-w-[1480px] flex-col gap-3 overflow-hidden text-white">
       {/* Compact Top Header Bar */}
-      <div className="spatial-glass flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl px-4 py-2.5">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#DC143C]/30 bg-[#0D0B0E]/95 px-4 py-2.5 shadow-[0_10px_30px_rgba(0,0,0,0.8)] backdrop-blur-xl">
         <div className="flex items-center gap-2.5">
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/80 px-3 py-1.5 text-xs font-bold text-[#18213A] hover:bg-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#151117] px-3 py-1.5 text-xs font-bold text-zinc-100 transition hover:border-[#DC143C]/45 hover:bg-[#1E141A]"
           >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#6554F0]" /> Dashboard
+            <ArrowLeft className="h-3.5 w-3.5 text-[#FF1E4D]" /> Dashboard
           </Link>
-          <span className="hidden sm:inline-block rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-[#6554F0]">
+          <span className="hidden sm:inline-block rounded-full border border-[#DC143C]/35 bg-[#DC143C]/15 px-3 py-1 text-[11px] font-bold text-[#FF4D6D]">
             Live Agora WebRTC • Primary Care Virtual Clinic
           </span>
           {audioBlocked && (
             <button
               onClick={() => speakResponse(getGreetingText(language, user?.name), undefined, language)}
-              className="liquid-pill inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold text-white animate-pulse"
+              className="inline-flex items-center gap-1 rounded-full border border-[#FF4D6D]/40 bg-gradient-to-r from-[#DC143C] to-[#8B001C] px-3 py-1 text-[11px] font-bold text-white shadow-[0_0_16px_rgba(220,20,60,0.5)] animate-pulse"
             >
               <Play className="h-3 w-3" /> Hear Dr. Jynex Greeting
             </button>
@@ -409,27 +409,27 @@ export default function VoiceConsultationPage() {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <div className="inline-flex items-center gap-1.5 rounded-xl border border-white/80 bg-white/75 px-2.5 py-1.5 text-xs font-bold text-[#18213A]">
-            <Globe className="h-3.5 w-3.5 text-[#6554F0]" />
+          <div className="inline-flex items-center gap-1.5 rounded-xl border border-[#DC143C]/30 bg-[#141016] px-2.5 py-1.5 text-xs font-bold text-zinc-100">
+            <Globe className="h-3.5 w-3.5 text-[#FF1E4D]" />
             <select
               value={language}
               onChange={(e) => handleLanguageChange(e.target.value as LanguageCode)}
-              className="bg-transparent focus:outline-none"
+              className="bg-transparent text-zinc-100 focus:outline-none"
             >
-              <option value="en">English</option>
-              <option value="hi">हिंदी</option>
-              <option value="gu">ગુજરાતી</option>
+              <option value="en" className="bg-[#0D0B0E] text-white">English</option>
+              <option value="hi" className="bg-[#0D0B0E] text-white">हिंदी</option>
+              <option value="gu" className="bg-[#0D0B0E] text-white">ગુજરાતી</option>
             </select>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 rounded-xl border border-white/80 bg-white/75 px-3 py-1.5 text-xs font-extrabold text-[#18213A]">
-            <Clock className="h-3.5 w-3.5 text-[#6554F0]" />
+          <div className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-[#141016] px-3 py-1.5 text-xs font-extrabold text-zinc-100">
+            <Clock className="h-3.5 w-3.5 text-[#FF1E4D]" />
             <span>{formatTimer(seconds)}</span>
           </div>
 
           <button
             onClick={handleEndConsultation}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-rose-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-rose-600"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#FF4D6D]/40 bg-gradient-to-r from-[#DC143C] to-[#8B001C] px-3.5 py-1.5 text-xs font-bold text-white shadow-[0_0_18px_rgba(220,20,60,0.45)] transition hover:from-[#FF1E4D] hover:to-[#DC143C]"
           >
             <PhoneOff className="h-3.5 w-3.5" /> End Consultation
           </button>
@@ -440,17 +440,19 @@ export default function VoiceConsultationPage() {
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 xl:grid-cols-12">
         {/* LEFT 8 COLUMNS */}
         <div className="flex min-h-0 flex-col gap-3 xl:col-span-8">
-          <div className="spatial-glass flex min-h-0 flex-1 flex-col justify-between rounded-3xl p-3.5">
+          <div className="flex min-h-0 flex-1 flex-col justify-between rounded-3xl border border-[#DC143C]/30 bg-[#0D0B0E]/95 p-3.5 shadow-[0_14px_38px_rgba(0,0,0,0.85)] backdrop-blur-xl">
             <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 md:grid-cols-2">
               {/* Box 1: Dr. Jynex LiveAvatar Video / Fallback Physician Card */}
-              <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/80 bg-gradient-to-b from-[#EAF1FF] via-[#F8F9FF] to-white p-3.5">
+              <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DC143C]/45 bg-gradient-to-b from-[#180D13] via-[#0C090C] to-[#070709] p-3.5 shadow-[0_0_28px_rgba(220,20,60,0.16)]">
                 <div className="relative z-10 flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/90 px-2.5 py-1 text-[11px] font-bold text-[#18213A] shadow-sm">
-                    <Stethoscope className="h-3.5 w-3.5 text-[#6554F0]" /> AI Physician (DR. JYNEX)
+                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/75 px-2.5 py-1 text-[11px] font-bold text-zinc-100 backdrop-blur">
+                    <Stethoscope className="h-3.5 w-3.5 text-[#FF1E4D]" /> AI Physician (DR. JYNEX)
                   </span>
                   <span
-                    className={`rounded-lg bg-white/90 px-2 py-0.5 text-[11px] font-bold ${
-                      voiceState === "SPEAKING" ? "text-emerald-600" : "text-[#6554F0]"
+                    className={`rounded-lg border px-2 py-0.5 text-[11px] font-bold backdrop-blur ${
+                      voiceState === "SPEAKING"
+                        ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                        : "border-[#DC143C]/45 bg-[#DC143C]/20 text-[#FF4D6D]"
                     }`}
                   >
                     {avatarReady
@@ -477,11 +479,11 @@ export default function VoiceConsultationPage() {
                 {!avatarReady && (
                   <div className="relative z-10 mx-auto my-auto flex h-28 w-28 items-center justify-center">
                     {(voiceState === "SPEAKING" || voiceState === "PROCESSING") && (
-                      <span className="absolute inset-0 animate-ping rounded-full bg-[#6554F0]/25" />
+                      <span className="absolute inset-0 animate-ping rounded-full bg-[#DC143C]/30" />
                     )}
                     <div
-                      className={`flex h-24 w-24 flex-col items-center justify-center rounded-full border-4 bg-gradient-to-tr from-[#6554F0] to-indigo-400 text-white shadow-lg transition-transform ${
-                        voiceState === "SPEAKING" ? "scale-105 border-emerald-400" : "border-white"
+                      className={`flex h-24 w-24 flex-col items-center justify-center rounded-full border-4 bg-gradient-to-tr from-[#8B001C] via-[#DC143C] to-[#FF4D6D] text-white shadow-[0_0_30px_rgba(220,20,60,0.5)] transition-transform ${
+                        voiceState === "SPEAKING" ? "scale-105 border-emerald-400" : "border-[#FF4D6D]/50"
                       }`}
                     >
                       <HeartPulse className="h-9 w-9" />
@@ -492,14 +494,14 @@ export default function VoiceConsultationPage() {
                   </div>
                 )}
 
-                <div className="relative z-10 flex items-center justify-between rounded-xl bg-white/90 px-3 py-1.5 text-xs shadow-sm backdrop-blur">
-                  <span className="flex items-center gap-2 font-bold text-[#18213A]">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                <div className="relative z-10 flex items-center justify-between rounded-xl border border-white/10 bg-black/75 px-3 py-1.5 text-xs backdrop-blur">
+                  <span className="flex items-center gap-2 font-bold text-zinc-100">
+                    <span className="h-2 w-2 rounded-full bg-[#FF1E4D] animate-pulse" />
                     Dr. Jynex (Virtual MD)
                   </span>
                   <button
                     onClick={() => speakResponse(aiRecommendation)}
-                    className="text-[11px] font-bold text-[#6554F0] hover:underline"
+                    className="text-[11px] font-bold text-[#FF4D6D] hover:underline"
                   >
                     Replay Voice
                   </button>
@@ -507,12 +509,12 @@ export default function VoiceConsultationPage() {
               </div>
 
               {/* Box 2: Patient Live Feed / Webcam */}
-              <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-white/60 bg-gradient-to-b from-slate-900 to-slate-800 p-3.5 text-white">
+              <div className="relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#DC143C]/30 bg-gradient-to-b from-[#120F14] to-[#070709] p-3.5 text-white">
                 <div className="relative z-10 flex items-center justify-between">
-                  <span className="rounded-lg bg-black/40 px-2.5 py-1 text-[11px] font-semibold backdrop-blur">
+                  <span className="rounded-lg border border-white/10 bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-zinc-200 backdrop-blur">
                     Patient Feed
                   </span>
-                  <span className="rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
+                  <span className="rounded-lg border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
                     {camOn ? "Webcam Live" : "Audio Mode"}
                   </span>
                 </div>
@@ -528,26 +530,26 @@ export default function VoiceConsultationPage() {
                 ) : (
                   <div className="relative z-10 mx-auto my-auto flex flex-col items-center">
                     <div
-                      className={`flex h-24 w-24 items-center justify-center rounded-full border-4 bg-slate-700/80 transition ${
+                      className={`flex h-24 w-24 items-center justify-center rounded-full border-4 bg-[#141016] transition ${
                         voiceState === "LISTENING"
-                          ? "border-[#6554F0] shadow-lg shadow-indigo-500/40"
-                          : "border-slate-600"
+                          ? "border-[#FF1E4D] shadow-[0_0_28px_rgba(220,20,60,0.5)]"
+                          : "border-[#DC143C]/35"
                       }`}
                     >
-                      <User className="h-10 w-10 text-indigo-200" />
+                      <User className="h-10 w-10 text-rose-300" />
                     </div>
-                    <p className="mt-1.5 text-[11px] text-slate-300">
+                    <p className="mt-1.5 text-[11px] text-zinc-400">
                       Turn on camera or upload photo below
                     </p>
                   </div>
                 )}
 
-                <div className="relative z-10 flex items-center justify-between rounded-xl bg-black/50 px-3 py-1.5 text-xs backdrop-blur">
-                  <span className="flex items-center gap-2 font-bold">
+                <div className="relative z-10 flex items-center justify-between rounded-xl border border-white/10 bg-black/65 px-3 py-1.5 text-xs backdrop-blur">
+                  <span className="flex items-center gap-2 font-bold text-zinc-100">
                     <span className="h-2 w-2 rounded-full bg-emerald-400" />
                     {user?.name || "Registered Patient"}
                   </span>
-                  <span className="text-[11px] font-semibold text-sky-300">
+                  <span className="text-[11px] font-semibold text-[#FF4D6D]">
                     {voiceState === "LISTENING" ? "Listening..." : "VAD Ready"}
                   </span>
                 </div>
@@ -555,14 +557,14 @@ export default function VoiceConsultationPage() {
             </div>
 
             {/* Center Call Controls + Prominent 3D Voice Waveform */}
-            <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-white/60 pt-3">
+            <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-white/[0.08] pt-3">
               <button
                 onClick={startListening}
                 disabled={voiceState === "LISTENING" || voiceState === "PROCESSING"}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-md transition ${
+                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white transition ${
                   voiceState === "LISTENING"
-                    ? "bg-emerald-600 animate-pulse"
-                    : "liquid-pill"
+                    ? "bg-[#FF1E4D] shadow-[0_0_24px_rgba(255,30,77,0.65)] animate-pulse"
+                    : "border border-[#FF4D6D]/40 bg-gradient-to-r from-[#DC143C] to-[#8B001C] shadow-[0_0_20px_rgba(220,20,60,0.45)] hover:from-[#FF1E4D] hover:to-[#DC143C]"
                 }`}
               >
                 <Mic className="h-4 w-4" />
@@ -577,8 +579,8 @@ export default function VoiceConsultationPage() {
                 }}
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
                   isMuted
-                    ? "border-amber-300 bg-amber-100 text-amber-800"
-                    : "border-white/80 bg-white/80 text-[#18213A] hover:bg-white"
+                    ? "border-[#DC143C] bg-[#DC143C]/25 text-[#FF4D6D]"
+                    : "border-white/10 bg-[#151117] text-zinc-200 hover:border-[#DC143C]/45 hover:bg-[#1E141A]"
                 }`}
                 title="Mute / Unmute"
               >
@@ -589,8 +591,8 @@ export default function VoiceConsultationPage() {
                 onClick={toggleCamera}
                 className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
                   camOn
-                    ? "border-[#6554F0] bg-[#EAF1FF] text-[#6554F0]"
-                    : "border-white/80 bg-white/80 text-[#18213A] hover:bg-white"
+                    ? "border-[#DC143C] bg-[#DC143C]/25 text-[#FF4D6D]"
+                    : "border-white/10 bg-[#151117] text-zinc-200 hover:border-[#DC143C]/45 hover:bg-[#1E141A]"
                 }`}
                 title="Toggle Webcam"
               >
@@ -606,37 +608,37 @@ export default function VoiceConsultationPage() {
           </div>
 
           {/* Bottom Left Section: Live Symptom Tracker + Upload Report / Symptom Photo */}
-          <div className="spatial-glass shrink-0 rounded-3xl p-3.5">
+          <div className="shrink-0 rounded-3xl border border-[#DC143C]/30 bg-[#0D0B0E]/95 p-3.5 shadow-[0_12px_32px_rgba(0,0,0,0.85)] backdrop-blur-xl">
             <div className="mb-2.5 flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-[#18213A]">
-                <CheckCircle2 className="h-4 w-4 text-[#6554F0]" />
+              <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-white">
+                <CheckCircle2 className="h-4 w-4 text-[#FF1E4D]" />
                 Clinical Intake & Visual Report Upload
               </span>
-              <span className="rounded-lg bg-white/80 px-2.5 py-0.5 text-[10px] font-bold text-[#6554F0]">
+              <span className="rounded-lg border border-[#DC143C]/35 bg-[#DC143C]/15 px-2.5 py-0.5 text-[10px] font-bold text-[#FF4D6D]">
                 Jynex Multimodal Intake
               </span>
             </div>
 
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              <div className="rounded-2xl border border-white/80 bg-white/70 p-3">
-                <p className="text-[10px] font-extrabold uppercase text-slate-400">
+              <div className="rounded-2xl border border-white/10 bg-[#141016] p-3">
+                <p className="text-[10px] font-extrabold uppercase text-zinc-400">
                   Live Captured Speech
                 </p>
-                <p className="mt-1 text-xs font-semibold text-[#18213A] line-clamp-2">
+                <p className="mt-1 text-xs font-semibold text-zinc-100 line-clamp-2">
                   &ldquo;{lastPatientSpeech}&rdquo;
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-amber-200/80 bg-amber-50/75 p-3">
-                <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-amber-700">
+              <div className="rounded-2xl border border-[#DC143C]/35 bg-[#190D12] p-3">
+                <p className="flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#FF4D6D]">
                   <ShieldAlert className="h-3.5 w-3.5" /> Dr. Jynex Prompt
                 </p>
-                <p className="mt-1 text-xs font-medium text-amber-950 line-clamp-2">
+                <p className="mt-1 text-xs font-medium text-rose-100 line-clamp-2">
                   {aiRecommendation}
                 </p>
               </div>
 
-              <div className="flex items-center justify-between gap-2 rounded-2xl border border-dashed border-[#6554F0]/50 bg-white/60 p-3">
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-dashed border-[#DC143C]/50 bg-[#120D11] p-3">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -651,15 +653,15 @@ export default function VoiceConsultationPage() {
                       <img
                         src={uploadedImage.url}
                         alt="Uploaded symptom or report"
-                        className="h-11 w-11 shrink-0 rounded-xl border border-indigo-200 object-cover"
+                        className="h-11 w-11 shrink-0 rounded-xl border border-[#DC143C]/45 object-cover"
                       />
                       <div className="overflow-hidden">
-                        <p className="truncate text-xs font-bold text-[#18213A]">
+                        <p className="truncate text-xs font-bold text-white">
                           {uploadedImage.name}
                         </p>
                         <button
                           onClick={() => fileInputRef.current?.click()}
-                          className="text-[10px] font-bold text-[#6554F0] hover:underline"
+                          className="text-[10px] font-bold text-[#FF4D6D] hover:underline"
                         >
                           Change Photo
                         </button>
@@ -667,7 +669,7 @@ export default function VoiceConsultationPage() {
                     </div>
                     <button
                       onClick={() => setUploadedImage(null)}
-                      className="rounded-lg p-1 text-slate-400 hover:bg-white hover:text-rose-500"
+                      className="rounded-lg p-1 text-zinc-400 hover:bg-white/10 hover:text-[#FF1E4D]"
                       title="Remove Photo"
                     >
                       <X className="h-4 w-4" />
@@ -679,14 +681,14 @@ export default function VoiceConsultationPage() {
                     onClick={() => fileInputRef.current?.click()}
                     className="flex w-full items-center gap-2.5 text-left"
                   >
-                    <div className="liquid-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#DC143C] to-[#8B001C] text-white shadow-[0_0_16px_rgba(220,20,60,0.45)]">
                       <ImagePlus className="h-5 w-5" />
                     </div>
                     <div>
-                      <p className="text-xs font-extrabold text-[#18213A]">
+                      <p className="text-xs font-extrabold text-white">
                         Upload Report / Photo
                       </p>
-                      <p className="text-[10px] text-slate-500">
+                      <p className="text-[10px] text-zinc-400">
                         Share lab report, rash, or infection image
                       </p>
                     </div>
@@ -698,12 +700,12 @@ export default function VoiceConsultationPage() {
         </div>
 
         {/* RIGHT 4 COLUMNS */}
-        <div className="spatial-glass flex min-h-0 flex-col rounded-3xl p-4 xl:col-span-4">
-          <div className="mb-3 flex shrink-0 items-center justify-between border-b border-white/60 pb-2.5">
-            <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-[#18213A]">
-              <Sparkles className="h-4 w-4 text-[#6554F0]" /> Live Consultation Transcript
+        <div className="flex min-h-0 flex-col rounded-3xl border border-[#DC143C]/30 bg-[#0D0B0E]/95 p-4 shadow-[0_14px_38px_rgba(0,0,0,0.85)] backdrop-blur-xl xl:col-span-4">
+          <div className="mb-3 flex shrink-0 items-center justify-between border-b border-white/[0.08] pb-2.5">
+            <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-white">
+              <Sparkles className="h-4 w-4 text-[#FF1E4D]" /> Live Consultation Transcript
             </h2>
-            <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-700">
+            <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400">
               Live Sync
             </span>
           </div>
@@ -714,8 +716,8 @@ export default function VoiceConsultationPage() {
                 key={idx}
                 className={`rounded-2xl p-3 text-xs leading-relaxed ${
                   item.role === "patient"
-                    ? "liquid-pill text-white"
-                    : "border border-white/80 bg-white/75 text-[#18213A]"
+                    ? "bg-gradient-to-r from-[#DC143C] to-[#9E0B28] text-white shadow-[0_4px_16px_rgba(220,20,60,0.3)]"
+                    : "border border-white/10 bg-[#151218] text-zinc-100"
                 }`}
               >
                 <div className="mb-1 flex items-center justify-between text-[10px] font-bold opacity-80">
@@ -723,7 +725,7 @@ export default function VoiceConsultationPage() {
                   <span suppressHydrationWarning>{item.time}</span>
                 </div>
                 {item.imageUrl && (
-                  <div className="mb-2 overflow-hidden rounded-xl border border-white/30">
+                  <div className="mb-2 overflow-hidden rounded-xl border border-white/20">
                     <img
                       src={item.imageUrl}
                       alt={item.imageName || "Patient upload"}
@@ -743,12 +745,12 @@ export default function VoiceConsultationPage() {
               processPatientMessage(textInput);
               setTextInput("");
             }}
-            className="mt-3 flex shrink-0 items-center gap-2 border-t border-white/60 pt-3"
+            className="mt-3 flex shrink-0 items-center gap-2 border-t border-white/[0.08] pt-3"
           >
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/80 bg-white/80 text-[#6554F0] hover:bg-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#151117] text-[#FF4D6D] transition hover:border-[#DC143C]/45 hover:bg-[#1E141A]"
               title="Attach Report or Symptom Photo"
             >
               <FileImage className="h-4 w-4" />
@@ -758,11 +760,11 @@ export default function VoiceConsultationPage() {
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
               placeholder="Describe symptoms or attach photo..."
-              className="flex-1 rounded-xl border border-white/80 bg-white/75 px-3 py-2 text-xs font-medium text-[#18213A] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#6554F0]"
+              className="flex-1 rounded-xl border border-white/10 bg-[#08070A] px-3 py-2 text-xs font-medium text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none"
             />
             <button
               type="submit"
-              className="liquid-pill flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-white"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#FF4D6D]/40 bg-gradient-to-r from-[#DC143C] to-[#8B001C] text-white shadow-[0_0_16px_rgba(220,20,60,0.45)] transition hover:from-[#FF1E4D] hover:to-[#DC143C]"
             >
               <Send className="h-4 w-4" />
             </button>
