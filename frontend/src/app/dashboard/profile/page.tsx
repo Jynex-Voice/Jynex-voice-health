@@ -1,100 +1,189 @@
 ﻿"use client";
 
 import React, { useState, useEffect } from "react";
-import { ShieldCheck, Save } from "lucide-react";
-import { useApp } from "@/context/AppContext";
+import { ShieldCheck, Save, CheckCircle2 } from "lucide-react";
 
-export default function PatientProfilePage() {
-  const { user, updateProfile } = useApp();
-  const [form, setForm] = useState({
-    name: "",
-    age: "",
-    phone: "",
+export default function PatientHealthProfilePage() {
+  const [formData, setFormData] = useState({
+    fullName: "",
     email: "",
+    phone: "",
+    age: "",
     bloodGroup: "",
     allergies: "",
     conditions: "",
     medications: "",
   });
+
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    if (user) {
-      setForm({
-        name: user.name || "",
-        age: user.age || "",
-        phone: user.phone || "",
-        email: user.email || "",
-        bloodGroup: user.bloodGroup || "",
-        allergies: user.allergies || "",
-        conditions: user.conditions || "",
-        medications: user.medications || "",
-      });
+    const stored = localStorage.getItem("jynex_health_profile");
+    if (stored) {
+      try {
+        setFormData(JSON.parse(stored));
+      } catch {
+        // Ignore invalid JSON
+      }
     }
-  }, [user]);
+  }, []);
+
+  const handleChange = (field: keyof typeof formData, value: string) => {
+    setFormData((prev) => ({ ...prev, [field]: value }));
+  };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    updateProfile(form);
+    localStorage.setItem("jynex_health_profile", JSON.stringify(formData));
+    if (formData.fullName.trim()) {
+      localStorage.setItem("jynex_user", formData.fullName.trim());
+    }
     setSaved(true);
     setTimeout(() => setSaved(false), 2500);
   };
 
-  const inputClass =
-    "mt-1 w-full rounded-xl border border-indigo-200 bg-[#F8F9FF] p-3 text-xs font-medium text-[#18213A] placeholder-slate-400 focus:border-[#6554F0] focus:bg-white focus:outline-none";
-
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="mx-auto max-w-4xl space-y-6 py-2 text-white">
       <div>
-        <h1 className="text-2xl font-extrabold text-[#18213A]">Patient Health Profile</h1>
-        <p className="text-xs text-slate-500">Manage personal health context to personalize AI intake questions</p>
+        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          Patient Health Profile
+        </h1>
+        <p className="mt-1 text-sm text-zinc-400">
+          Manage personal health context to personalize AI intake questions
+        </p>
       </div>
 
-      <form onSubmit={handleSave} className="rounded-3xl border border-indigo-100 bg-white p-6 shadow-sm space-y-4 text-xs">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <form
+        onSubmit={handleSave}
+        className="rounded-3xl border border-[#DC143C]/35 bg-[#0D0B0E]/95 p-6 sm:p-8 shadow-[0_0_40px_rgba(220,20,60,0.12),0_18px_45px_rgba(0,0,0,0.85)] backdrop-blur-xl space-y-6"
+      >
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
           <div>
-            <label className="font-bold text-slate-600">Full Name</label>
-            <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Enter your full name" className={inputClass} />
+            <label className="block text-xs font-bold text-zinc-200 mb-2">
+              Full Name
+            </label>
+            <input
+              type="text"
+              value={formData.fullName}
+              onChange={(e) => handleChange("fullName", e.target.value)}
+              placeholder="Enter your full name"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+            />
           </div>
+
           <div>
-            <label className="font-bold text-slate-600">Email Address</label>
-            <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="Enter your email" className={inputClass} />
+            <label className="block text-xs font-bold text-zinc-200 mb-2">
+              Email Address
+            </label>
+            <input
+              type="email"
+              value={formData.email}
+              onChange={(e) => handleChange("email", e.target.value)}
+              placeholder="Enter your email"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+            />
           </div>
+
           <div>
-            <label className="font-bold text-slate-600">Phone Number</label>
-            <input value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} placeholder="Enter phone number" className={inputClass} />
+            <label className="block text-xs font-bold text-zinc-200 mb-2">
+              Phone Number
+            </label>
+            <input
+              type="tel"
+              value={formData.phone}
+              onChange={(e) => handleChange("phone", e.target.value)}
+              placeholder="Enter phone number"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+            />
           </div>
+
           <div>
-            <label className="font-bold text-slate-600">Age</label>
-            <input value={form.age} onChange={(e) => setForm({ ...form, age: e.target.value })} placeholder="e.g. 21" className={inputClass} />
+            <label className="block text-xs font-bold text-zinc-200 mb-2">
+              Age
+            </label>
+            <input
+              type="number"
+              value={formData.age}
+              onChange={(e) => handleChange("age", e.target.value)}
+              placeholder="e.g. 21"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+            />
           </div>
+
           <div>
-            <label className="font-bold text-slate-600">Blood Group (Optional)</label>
-            <input value={form.bloodGroup} onChange={(e) => setForm({ ...form, bloodGroup: e.target.value })} placeholder="e.g. O+" className={inputClass} />
+            <label className="block text-xs font-bold text-zinc-200 mb-2">
+              Blood Group (Optional)
+            </label>
+            <input
+              type="text"
+              value={formData.bloodGroup}
+              onChange={(e) => handleChange("bloodGroup", e.target.value)}
+              placeholder="e.g. O+"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+            />
           </div>
+
           <div>
-            <label className="font-bold text-slate-600">Known Allergies</label>
-            <input value={form.allergies} onChange={(e) => setForm({ ...form, allergies: e.target.value })} placeholder="e.g. None or Penicillin" className={inputClass} />
+            <label className="block text-xs font-bold text-zinc-200 mb-2">
+              Known Allergies
+            </label>
+            <input
+              type="text"
+              value={formData.allergies}
+              onChange={(e) => handleChange("allergies", e.target.value)}
+              placeholder="e.g. None or Penicillin"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-zinc-200 mb-2">
+              Existing Medical Conditions
+            </label>
+            <input
+              type="text"
+              value={formData.conditions}
+              onChange={(e) => handleChange("conditions", e.target.value)}
+              placeholder="e.g. None"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-zinc-200 mb-2">
+              Current Medications
+            </label>
+            <input
+              type="text"
+              value={formData.medications}
+              onChange={(e) => handleChange("medications", e.target.value)}
+              placeholder="e.g. None"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+            />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div>
-            <label className="font-bold text-slate-600">Existing Medical Conditions</label>
-            <input value={form.conditions} onChange={(e) => setForm({ ...form, conditions: e.target.value })} placeholder="e.g. None" className={inputClass} />
+        <div className="pt-4 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+          <div className="inline-flex items-center gap-2 text-xs font-medium text-zinc-400">
+            <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
+            <span>Your health profile stays saved to your browser session.</span>
           </div>
-          <div>
-            <label className="font-bold text-slate-600">Current Medications</label>
-            <input value={form.medications} onChange={(e) => setForm({ ...form, medications: e.target.value })} placeholder="e.g. None" className={inputClass} />
-          </div>
-        </div>
 
-        <div className="flex items-center justify-between pt-2">
-          <span className="inline-flex items-center gap-1.5 text-slate-500">
-            <ShieldCheck className="h-4 w-4 text-emerald-600" /> Your health profile stays saved to your browser session.
-          </span>
-          <button type="submit" className="inline-flex items-center gap-2 rounded-xl bg-[#6554F0] px-5 py-2.5 font-bold text-white hover:bg-indigo-700">
-            <Save className="h-4 w-4" /> {saved ? "Saved!" : "Save Profile"}
+          <button
+            type="submit"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#FF4D6D]/40 bg-gradient-to-r from-[#DC143C] via-[#B80D2F] to-[#8B001C] px-6 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(220,20,60,0.45)] hover:from-[#FF1E4D] hover:to-[#DC143C] transition cursor-pointer"
+          >
+            {saved ? (
+              <>
+                <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                <span>Profile Saved</span>
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4" />
+                <span>Save Profile</span>
+              </>
+            )}
           </button>
         </div>
       </form>
