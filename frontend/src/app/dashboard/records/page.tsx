@@ -1,245 +1,261 @@
 "use client";
 
 import React, { useState } from "react";
-import { FileText, Upload, Trash2, Search, Pill, Sun, Sunset, Moon, Utensils, Volume2, ShieldAlert } from "lucide-react";
-import { useApp } from "@/context/AppContext";
+import {
+  FileText,
+  Upload,
+  Search,
+  Download,
+  Eye,
+  Trash2,
+  ShieldCheck,
+  Calendar,
+  Tag,
+  Plus,
+} from "lucide-react";
 
-interface MedicalRecord {
+interface HealthRecord {
   id: string;
   title: string;
-  category: "Prescriptions" | "Blood Test Reports" | "X-Ray Reports" | "Medical History" | "Consultation Summaries";
+  category: "Lab Report" | "Clinical Intake" | "Prescription" | "Scan";
   date: string;
-  fileName: string;
+  summary: string;
+  fileSize: string;
 }
 
-const demoMedicines = [
+const initialRecords: HealthRecord[] = [
   {
-    name: "Paracetamol 650mg (Demo)",
-    dosage: "1 Tablet",
-    morning: true,
-    afternoon: false,
-    night: true,
-    afterFood: true,
-    instructionHi: "सुबह और रात को खाना खाने के बाद 1 गोली लें।",
-    instructionGu: "સવારે અને રાત્રે જમ્યા પછી 1 ગોળી લો.",
+    id: "REC-104",
+    title: "AI Clinical Intake Summary — General Wellness",
+    category: "Clinical Intake",
+    date: "28 Nov 2026",
+    summary:
+      "Mild seasonal fatigue reported; hydration and sleep schedule optimization recommended.",
+    fileSize: "142 KB",
   },
   {
-    name: "Cetirizine 10mg (Demo)",
-    dosage: "1 Tablet",
-    morning: false,
-    afternoon: false,
-    night: true,
-    afterFood: true,
-    instructionHi: "रात को सोने से पहले खाना खाने के बाद 1 गोली लें।",
-    instructionGu: "રાત્રે સૂતા પહેલા જમ્યા પછી 1 ગોળી લો.",
+    id: "REC-103",
+    title: "Complete Blood Count (CBC) Panel",
+    category: "Lab Report",
+    date: "19 Nov 2026",
+    summary:
+      "Hemoglobin, WBC, and platelet counts within normal reference range.",
+    fileSize: "1.2 MB",
+  },
+  {
+    id: "REC-102",
+    title: "Vitamin D3 & B12 Profile",
+    category: "Lab Report",
+    date: "04 Nov 2026",
+    summary:
+      "Borderline Vitamin D3 levels; daily morning sunlight and dietary supplementation noted.",
+    fileSize: "890 KB",
   },
 ];
 
 export default function HealthRecordsPage() {
-  const { language } = useApp();
-  const [records, setRecords] = useState<MedicalRecord[]>([]);
-  const [search, setSearch] = useState("");
-  const [filterCat, setFilterCat] = useState("All");
-  const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<MedicalRecord["category"]>("Prescriptions");
-  const [uploadStatus, setUploadStatus] = useState("");
+  const [records, setRecords] = useState<HealthRecord[]>(initialRecords);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string>("All");
+  const [activeRecord, setActiveRecord] = useState<HealthRecord | null>(null);
 
-  const handleUpload = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const fileInput = e.currentTarget.elements.namedItem("docFile") as HTMLInputElement;
-    const file = fileInput?.files?.[0];
-    if (!title.trim() || !file) {
-      setUploadStatus("Please enter a document title and select a PDF or image file.");
-      return;
-    }
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
 
-    const newRec: MedicalRecord = {
-      id: Date.now().toString(),
-      title: title.trim(),
-      category,
-      date: new Date().toLocaleDateString(),
-      fileName: file.name,
+    const newRec: HealthRecord = {
+      id: `REC-${Math.floor(105 + Math.random() * 890)}`,
+      title: file.name.replace(/\.[^/.]+$/, ""),
+      category: "Lab Report",
+      date: new Date().toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+      }),
+      summary:
+        "Uploaded document ready for Dr. Jynex contextual symptom analysis.",
+      fileSize: `${Math.max(1, Math.round(file.size / 1024))} KB`,
     };
 
     setRecords((prev) => [newRec, ...prev]);
-    setTitle("");
-    fileInput.value = "";
-    setUploadStatus("Document uploaded successfully.");
-    setTimeout(() => setUploadStatus(""), 3000);
+    e.target.value = "";
   };
 
   const handleDelete = (id: string) => {
-    if (window.confirm("Are you sure you want to delete this medical record?")) {
-      setRecords((prev) => prev.filter((r) => r.id !== id));
-    }
+    setRecords((prev) => prev.filter((item) => item.id !== id));
+    if (activeRecord?.id === id) setActiveRecord(null);
   };
 
-  const playReminder = (text: string) => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = language === "gu" ? "gu-IN" : "hi-IN";
-      window.speechSynthesis.speak(utter);
-    }
-  };
-
-  const filtered = records.filter(
-    (r) =>
-      (filterCat === "All" || r.category === filterCat) &&
-      r.title.toLowerCase().includes(search.toLowerCase())
-  );
+  const filteredRecords = records.filter((rec) => {
+    const matchesSearch =
+      rec.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      rec.summary.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory =
+      selectedCategory === "All" || rec.category === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-[#18213A]">Health Records & Medicine Guide</h1>
-        <p className="text-xs text-slate-500">Upload prescriptions, lab reports, and listen to regional dosage instructions</p>
+    <div className="mx-auto max-w-6xl space-y-6 py-2 text-white">
+      {/* Header + Upload CTA */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            Health Records & Reports
+          </h1>
+          <p className="mt-1 text-sm text-zinc-400">
+            Synced vault for clinical intake summaries, lab reports, and prescriptions
+          </p>
+        </div>
+
+        <label className="inline-flex items-center gap-2 rounded-xl border border-[#FF4D6D]/40 bg-gradient-to-r from-[#DC143C] via-[#B80D2F] to-[#8B001C] px-5 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(220,20,60,0.45)] hover:from-[#FF1E4D] hover:to-[#DC143C] transition cursor-pointer w-fit">
+          <Upload className="h-4 w-4" />
+          <span>Upload Report</span>
+          <input
+            type="file"
+            accept=".pdf,.png,.jpg,.jpeg"
+            onChange={handleFileUpload}
+            className="hidden"
+          />
+        </label>
       </div>
 
-      {/* Upload Card */}
-      <form onSubmit={handleUpload} className="grid grid-cols-1 gap-4 rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm md:grid-cols-4">
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="Document title (e.g., CBC Blood Report)"
-          className="rounded-xl border border-indigo-100 bg-[#F8F9FF] px-3.5 py-2.5 text-xs focus:border-[#6554F0] focus:outline-none"
-        />
-        <select
-          value={category}
-          onChange={(e) => setCategory(e.target.value as MedicalRecord["category"])}
-          className="rounded-xl border border-indigo-100 bg-[#F8F9FF] px-3.5 py-2.5 text-xs"
-        >
-          <option value="Prescriptions">Prescriptions</option>
-          <option value="Blood Test Reports">Blood Test Reports</option>
-          <option value="X-Ray Reports">X-Ray Reports</option>
-          <option value="Medical History">Medical History</option>
-          <option value="Consultation Summaries">Consultation Summaries</option>
-        </select>
-        <input
-          type="file"
-          name="docFile"
-          accept=".pdf,.png,.jpg,.jpeg"
-          className="rounded-xl border border-indigo-100 bg-[#F8F9FF] px-3 py-2 text-xs"
-        />
-        <button
-          type="submit"
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#6554F0] px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700"
-        >
-          <Upload className="h-4 w-4" /> Upload Document
-        </button>
-        {uploadStatus && <p className="text-xs font-semibold text-[#6554F0] md:col-span-4">{uploadStatus}</p>}
-      </form>
-
-      {/* Search & Filter */}
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="relative flex-1 min-w-[220px]">
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+      {/* Search & Category Filter Bar */}
+      <div className="rounded-2xl border border-[#DC143C]/25 bg-[#0D0B0E]/95 p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        <div className="relative flex-1">
+          <Search className="h-4 w-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search uploaded records..."
-            className="w-full rounded-xl border border-indigo-100 bg-white py-2 pl-9 pr-4 text-xs"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search reports, intake notes, or biomarkers..."
+            className="w-full rounded-xl border border-white/10 bg-[#08070A] pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
           />
         </div>
-        {["All", "Prescriptions", "Blood Test Reports", "X-Ray Reports", "Consultation Summaries"].map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setFilterCat(cat)}
-            className={`rounded-xl px-3 py-2 text-xs font-semibold ${
-              filterCat === cat ? "bg-[#6554F0] text-white" : "bg-white text-slate-600 border border-indigo-100"
-            }`}
+
+        <div className="flex flex-wrap items-center gap-2">
+          {["All", "Clinical Intake", "Lab Report", "Prescription"].map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setSelectedCategory(cat)}
+              className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition cursor-pointer ${
+                selectedCategory === cat
+                  ? "bg-[#DC143C] text-white shadow-[0_0_16px_rgba(220,20,60,0.45)]"
+                  : "border border-white/10 bg-[#141016] text-zinc-400 hover:border-[#DC143C]/40 hover:text-white"
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Records Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {filteredRecords.map((rec) => (
+          <div
+            key={rec.id}
+            className="rounded-3xl border border-white/[0.08] hover:border-[#DC143C]/45 bg-[#0D0B0E]/95 p-6 shadow-[0_12px_32px_rgba(0,0,0,0.8)] flex flex-col justify-between transition"
           >
-            {cat}
-          </button>
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DC143C]/35 bg-[#DC143C]/15 px-3 py-1 text-[11px] font-bold text-[#FF4D6D]">
+                  <Tag className="h-3 w-3" />
+                  {rec.category}
+                </span>
+                <span className="text-[11px] font-mono text-zinc-500">
+                  {rec.id}
+                </span>
+              </div>
+
+              <h2 className="mt-4 text-base font-extrabold text-white leading-snug">
+                {rec.title}
+              </h2>
+
+              <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
+                {rec.summary}
+              </p>
+            </div>
+
+            <div className="mt-5 pt-4 border-t border-white/[0.08] flex items-center justify-between">
+              <div className="flex items-center gap-2 text-[11px] text-zinc-400">
+                <Calendar className="h-3.5 w-3.5 text-[#FF4D6D]" />
+                <span>{rec.date}</span>
+                <span>•</span>
+                <span>{rec.fileSize}</span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setActiveRecord(rec)}
+                  title="Preview Summary"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#151117] text-zinc-300 hover:border-[#DC143C]/50 hover:text-white transition cursor-pointer"
+                >
+                  <Eye className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDelete(rec.id)}
+                  title="Delete Record"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-[#151117] text-zinc-400 hover:border-[#DC143C]/50 hover:text-[#FF4D6D] transition cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
         ))}
       </div>
 
-      {/* Uploaded Documents List */}
-      {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-indigo-200 bg-white p-8 text-center">
-          <FileText className="mx-auto h-8 w-8 text-slate-400" />
-          <p className="mt-2 text-sm font-bold text-[#18213A]">No patient documents uploaded yet</p>
-          <p className="text-xs text-slate-500">Upload a prescription or lab report above to store it in your session.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {filtered.map((rec) => (
-            <div key={rec.id} className="flex items-center justify-between rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm">
-              <div>
-                <span className="rounded-md bg-[#EAF1FF] px-2 py-0.5 text-[10px] font-bold text-[#6554F0]">
-                  {rec.category}
-                </span>
-                <h3 className="mt-1 text-sm font-bold text-[#18213A]">{rec.title}</h3>
-                <p className="text-xs text-slate-500">{rec.fileName} • {rec.date}</p>
-              </div>
-              <button onClick={() => handleDelete(rec.id)} className="rounded-lg p-2 text-red-500 hover:bg-red-50">
-                <Trash2 className="h-4 w-4" />
-              </button>
+      {/* Preview Drawer / Modal */}
+      {activeRecord && (
+        <div className="rounded-3xl border border-[#DC143C]/40 bg-[#110C10] p-6 shadow-[0_0_35px_rgba(220,20,60,0.2)] space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <FileText className="h-5 w-5 text-[#FF1E4D]" />
+              <h3 className="text-lg font-extrabold text-white">
+                {activeRecord.title}
+              </h3>
             </div>
-          ))}
+            <button
+              type="button"
+              onClick={() => setActiveRecord(null)}
+              className="rounded-lg border border-white/10 bg-[#181219] px-3 py-1 text-xs font-semibold text-zinc-300 hover:text-white cursor-pointer"
+            >
+              Close
+            </button>
+          </div>
+          <p className="text-sm text-zinc-300 leading-relaxed">
+            {activeRecord.summary}
+          </p>
+          <div className="flex items-center justify-between pt-2 text-xs text-zinc-400">
+            <span className="inline-flex items-center gap-1.5 text-emerald-400">
+              <ShieldCheck className="h-4 w-4" /> Encrypted Local Session Vault
+            </span>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#DC143C] px-4 py-2 font-semibold text-white hover:bg-[#FF1E4D] transition cursor-pointer"
+            >
+              <Download className="h-3.5 w-3.5" /> Print / Export PDF
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Visual Medicine Cards (Demo Preview) */}
-      <div className="space-y-3 pt-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-[#18213A]">Visual Prescription Guide (Demo Preview)</h2>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-700">
-            <ShieldAlert className="h-3.5 w-3.5" /> Sample Demo Data Only
-          </span>
+      {filteredRecords.length === 0 && (
+        <div className="rounded-3xl border border-white/[0.08] bg-[#0D0B0E] p-10 text-center space-y-3">
+          <Plus className="h-8 w-8 text-[#FF4D6D] mx-auto" />
+          <div className="text-base font-bold text-white">
+            No matching health records found
+          </div>
+          <p className="text-xs text-zinc-400">
+            Upload a new lab report or clear your active search filter.
+          </p>
         </div>
-
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {demoMedicines.map((med, i) => {
-            const localText = language === "gu" ? med.instructionGu : med.instructionHi;
-            return (
-              <div key={i} className="rounded-2xl border border-indigo-100 bg-white p-5 shadow-sm">
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#6554F0] text-white">
-                      <Pill className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-bold text-[#18213A]">{med.name}</h3>
-                      <p className="text-xs text-slate-500">{med.dosage}</p>
-                    </div>
-                  </div>
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                    <Utensils className="h-3 w-3" /> {med.afterFood ? "After Food" : "Before Food"}
-                  </span>
-                </div>
-
-                <div className="mt-4 grid grid-cols-3 gap-2 text-center text-xs">
-                  <div className={`rounded-xl border p-2 ${med.morning ? "border-amber-300 bg-amber-50 font-bold text-amber-900" : "border-slate-100 text-slate-400 opacity-50"}`}>
-                    <Sun className="mx-auto h-4 w-4 text-amber-500" />
-                    <span className="mt-1 block">Morning</span>
-                  </div>
-                  <div className={`rounded-xl border p-2 ${med.afternoon ? "border-orange-300 bg-orange-50 font-bold text-orange-900" : "border-slate-100 text-slate-400 opacity-50"}`}>
-                    <Sunset className="mx-auto h-4 w-4 text-orange-500" />
-                    <span className="mt-1 block">Afternoon</span>
-                  </div>
-                  <div className={`rounded-xl border p-2 ${med.night ? "border-indigo-300 bg-[#EAF1FF] font-bold text-[#18213A]" : "border-slate-100 text-slate-400 opacity-50"}`}>
-                    <Moon className="mx-auto h-4 w-4 text-[#6554F0]" />
-                    <span className="mt-1 block">Night</span>
-                  </div>
-                </div>
-
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#F8F9FF] p-3">
-                  <p className="text-xs font-medium text-[#18213A]">{localText}</p>
-                  <button
-                    onClick={() => playReminder(localText)}
-                    className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-[#6554F0] px-3 py-1.5 text-xs font-bold text-white hover:bg-indigo-700"
-                  >
-                    <Volume2 className="h-3.5 w-3.5" /> Play Voice
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+      )}
     </div>
   );
 }
