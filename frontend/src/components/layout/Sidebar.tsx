@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
+  LayoutGrid,
   Mic,
   FileText,
   Activity,
@@ -16,103 +16,114 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { useApp } from "@/context/AppContext";
 
 interface SidebarProps {
   collapsed: boolean;
-  setCollapsed: (val: boolean) => void;
+  setCollapsed: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
 const navItems = [
-  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
-  { label: "AI Voice Consult", href: "/dashboard/voice", icon: Mic },
-  { label: "Health Records", href: "/dashboard/records", icon: FileText },
-  { label: "Health Insights", href: "/dashboard/insights", icon: Activity },
-  { label: "Chat History", href: "/dashboard/history", icon: History },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
-  { label: "Settings", href: "/dashboard/settings", icon: Settings },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutGrid },
+  { name: "AI Voice Consult", href: "/dashboard/voice", icon: Mic },
+  { name: "Health Records", href: "/dashboard/records", icon: FileText },
+  { name: "Health Insights", href: "/dashboard/insights", icon: Activity },
+  { name: "Chat History", href: "/dashboard/history", icon: History },
+  { name: "Profile", href: "/dashboard/profile", icon: User },
+  { name: "Settings", href: "/dashboard/settings", icon: Settings },
 ];
 
 export default function Sidebar({ collapsed, setCollapsed }: SidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useApp();
 
   const handleLogout = () => {
-    logout();
+    localStorage.removeItem("jynex_user");
     router.push("/login");
   };
 
   return (
     <aside
-      className={`spatial-glass fixed left-3 top-3 z-30 flex h-[calc(100vh-1.5rem)] flex-col rounded-3xl transition-all duration-300 ${
-        collapsed ? "w-20" : "w-60"
-      }`}
+      className={`fixed left-0 top-0 z-30 h-screen ${
+        collapsed ? "w-20" : "w-64"
+      } border-r border-[#DC143C]/25 bg-[#09070B]/95 backdrop-blur-xl flex flex-col justify-between transition-all duration-300 text-white`}
     >
-      {/* Brand Header */}
-      <div className="flex h-16 items-center justify-between border-b border-white/60 px-4">
-        <Link href="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-          <div className="liquid-pill flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-white">
-            <HeartPulse className="h-5 w-5" />
-          </div>
-          {!collapsed && (
-            <div>
-              <span className="block text-base font-extrabold tracking-tight text-[#18213A]">
-                JYNEX
-              </span>
-              <span className="block text-[10px] font-semibold text-[#6554F0]">
-                Spatial Clinic
-              </span>
+      {/* Top Brand + Nav Links */}
+      <div className="p-4">
+        <div className="flex items-center justify-between mb-7 px-1">
+          <Link href="/dashboard" className="flex items-center gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FF1E4D] to-[#8B001C] text-white shadow-[0_0_20px_rgba(220,20,60,0.45)]">
+              <HeartPulse className="h-5 w-5" />
             </div>
-          )}
-        </Link>
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="rounded-xl bg-white/70 p-1.5 text-slate-500 hover:bg-white hover:text-[#6554F0]"
-          aria-label="Toggle Sidebar"
-        >
-          {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-        </button>
+            {!collapsed && (
+              <div>
+                <div className="text-base font-extrabold tracking-tight text-white leading-none">
+                  JYNEX
+                </div>
+                <div className="text-[11px] font-medium text-zinc-400 mt-1">
+                  Spatial Clinic
+                </div>
+              </div>
+            )}
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setCollapsed(!collapsed)}
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-[#141016] text-zinc-400 hover:border-[#DC143C]/50 hover:text-white transition cursor-pointer"
+          >
+            {collapsed ? (
+              <ChevronRight className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronLeft className="h-3.5 w-3.5" />
+            )}
+          </button>
+        </div>
+
+        <nav className="space-y-1.5">
+          {navItems.map((item) => {
+            const Icon = item.icon;
+            const isActive =
+              item.href === "/dashboard"
+                ? pathname === "/dashboard"
+                : pathname?.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
+                  isActive
+                    ? "bg-gradient-to-r from-[#DC143C] to-[#990A26] text-white shadow-[0_6px_20px_rgba(220,20,60,0.4)] border border-[#FF4D6D]/30"
+                    : "text-zinc-400 hover:bg-[#161118] hover:text-white"
+                }`}
+              >
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${
+                    isActive ? "text-white" : "text-zinc-400"
+                  }`}
+                />
+                {!collapsed && <span>{item.name}</span>}
+              </Link>
+            );
+          })}
+        </nav>
       </div>
 
-      {/* Navigation Links */}
-      <nav className="flex-1 space-y-1.5 overflow-y-auto px-3 py-4">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold transition-all ${
-                isActive
-                  ? "liquid-pill text-white"
-                  : "text-slate-600 hover:bg-white/75 hover:text-[#6554F0]"
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {!collapsed && <span>{item.label}</span>}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Bottom Spatial User Card & Logout */}
-      <div className="border-t border-white/60 p-3 space-y-2">
+      {/* Bottom Session Info + Logout */}
+      <div className="p-4 border-t border-white/[0.08] space-y-3">
         {!collapsed && (
-          <div className="rounded-2xl border border-white/80 bg-white/60 px-3 py-2.5 backdrop-blur-md">
-            <p className="truncate text-xs font-extrabold text-[#18213A]">
-              {user?.name || "Registered Patient"}
-            </p>
-            <p className="truncate text-[10px] text-slate-500">
-              {user?.email || "Active Session"}
-            </p>
+          <div className="px-2">
+            <div className="text-xs font-bold text-white">
+              Registered Patient
+            </div>
+            <div className="text-[11px] text-zinc-400">Active Session</div>
           </div>
         )}
+
         <button
           type="button"
           onClick={handleLogout}
-          className="flex w-full items-center gap-3 rounded-2xl px-3.5 py-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-500/10"
+          className="w-full flex items-center gap-2.5 rounded-xl border border-white/[0.08] bg-[#120E14] hover:border-[#DC143C]/45 hover:bg-[#1D1117] px-3.5 py-2.5 text-xs font-bold text-[#FF4D6D] transition cursor-pointer"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           {!collapsed && <span>Logout</span>}

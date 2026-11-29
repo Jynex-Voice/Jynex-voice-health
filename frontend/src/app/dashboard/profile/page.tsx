@@ -19,12 +19,24 @@ export default function PatientHealthProfilePage() {
 
   useEffect(() => {
     const stored = localStorage.getItem("jynex_health_profile");
+    const fallbackName = localStorage.getItem("jynex_user") || "";
+
     if (stored) {
       try {
-        setFormData(JSON.parse(stored));
+        const parsed = JSON.parse(stored);
+        setFormData((prev) => ({
+          ...prev,
+          ...parsed,
+          fullName: parsed.fullName || fallbackName,
+        }));
+        return;
       } catch {
         // Ignore invalid JSON
       }
+    }
+
+    if (fallbackName) {
+      setFormData((prev) => ({ ...prev, fullName: fallbackName }));
     }
   }, []);
 
@@ -67,7 +79,7 @@ export default function PatientHealthProfilePage() {
               value={formData.fullName}
               onChange={(e) => handleChange("fullName", e.target.value)}
               placeholder="Enter your full name"
-              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#FF1E4D] focus:outline-none transition-colors"
             />
           </div>
 
@@ -80,7 +92,7 @@ export default function PatientHealthProfilePage() {
               value={formData.email}
               onChange={(e) => handleChange("email", e.target.value)}
               placeholder="Enter your email"
-              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#FF1E4D] focus:outline-none transition-colors"
             />
           </div>
 
@@ -93,7 +105,7 @@ export default function PatientHealthProfilePage() {
               value={formData.phone}
               onChange={(e) => handleChange("phone", e.target.value)}
               placeholder="Enter phone number"
-              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#FF1E4D] focus:outline-none transition-colors"
             />
           </div>
 
@@ -106,7 +118,7 @@ export default function PatientHealthProfilePage() {
               value={formData.age}
               onChange={(e) => handleChange("age", e.target.value)}
               placeholder="e.g. 21"
-              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#FF1E4D] focus:outline-none transition-colors"
             />
           </div>
 
@@ -119,7 +131,7 @@ export default function PatientHealthProfilePage() {
               value={formData.bloodGroup}
               onChange={(e) => handleChange("bloodGroup", e.target.value)}
               placeholder="e.g. O+"
-              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#FF1E4D] focus:outline-none transition-colors"
             />
           </div>
 
@@ -132,7 +144,7 @@ export default function PatientHealthProfilePage() {
               value={formData.allergies}
               onChange={(e) => handleChange("allergies", e.target.value)}
               placeholder="e.g. None or Penicillin"
-              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#FF1E4D] focus:outline-none transition-colors"
             />
           </div>
 
@@ -145,7 +157,7 @@ export default function PatientHealthProfilePage() {
               value={formData.conditions}
               onChange={(e) => handleChange("conditions", e.target.value)}
               placeholder="e.g. None"
-              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#FF1E4D] focus:outline-none transition-colors"
             />
           </div>
 
@@ -158,7 +170,7 @@ export default function PatientHealthProfilePage() {
               value={formData.medications}
               onChange={(e) => handleChange("medications", e.target.value)}
               placeholder="e.g. None"
-              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#DC143C] focus:outline-none transition-colors"
+              className="w-full rounded-xl border border-white/10 bg-[#08070A] px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-[#FF1E4D] focus:outline-none transition-colors"
             />
           </div>
         </div>
@@ -171,7 +183,7 @@ export default function PatientHealthProfilePage() {
 
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#FF4D6D]/40 bg-gradient-to-r from-[#DC143C] via-[#B80D2F] to-[#8B001C] px-6 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(220,20,60,0.45)] hover:from-[#FF1E4D] hover:to-[#DC143C] transition cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#FF6B8B]/40 bg-gradient-to-r from-[#FF1E4D] via-[#DC143C] to-[#8B001C] px-6 py-3 text-sm font-semibold text-white shadow-[0_0_24px_rgba(255,30,77,0.5)] hover:from-[#FF335C] hover:to-[#DC143C] transition cursor-pointer"
           >
             {saved ? (
               <>
