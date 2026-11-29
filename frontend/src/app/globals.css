@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+:root {
+  --jynex-primary: #6554f0;
+  --jynex-accent: #06b6d4;
+  --jynex-ink: #18213a;
+}
+
+body {
+  color: var(--jynex-ink);
+  background: radial-gradient(circle at 12% 18%, rgba(101, 84, 240, 0.14), transparent 38%),
+    radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 40%),
+    radial-gradient(circle at 50% 92%, rgba(167, 139, 250, 0.14), transparent 45%),
+    #eef2ff;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Spatial Floating Glass Panel */
+.spatial-glass {
+  background: rgba(255, 255, 255, 0.62);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    0 18px 42px -14px rgba(31, 38, 135, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.9);
+}
+
+/* Elevated Liquid Interactive Card */
+.liquid-card {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(248, 250, 255, 0.52) 100%
+  );
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 12px 32px -10px rgba(101, 84, 240, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 20px 40px -12px rgba(101, 84, 240, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Liquid Glowing Primary Pill */
+.liquid-pill {
+  background: linear-gradient(135deg, #6554f0 0%, #4f46e5 55%, #3b82f6 100%);
+  box-shadow:
+    0 10px 24px -6px rgba(101, 84, 240, 0.45),
+    inset 0 1px 1px rgba(255, 255, 255, 0.45);
+  transition: all 0.25s ease;
+}
+
+.liquid-pill:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+/* Subtle Ambient Floating Orb Animation */
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -14px, 0) scale(1.05);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 11s ease-in-out infinite;
+}
