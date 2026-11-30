@@ -1,78 +1,59 @@
 "use client";
 
-import React, { useState } from "react";
-import { Bell, Globe, Sparkles } from "lucide-react";
-import { useApp, LanguageCode } from "@/context/AppContext";
+import React, { useState, useEffect } from "react";
+import { Sparkles, Globe, Bell, ChevronDown } from "lucide-react";
 
 export default function Topbar() {
-  const { user, language, setLanguage, notifications, markAllRead } = useApp();
-  const [showNotif, setShowNotif] = useState(false);
+  const [userName, setUserName] = useState("Patient");
+  const [lang, setLang] = useState("English");
 
-  const unreadCount = (notifications || []).filter((n) => !n.read).length;
+  useEffect(() => {
+    const storedName = localStorage.getItem("jynex_user");
+    if (storedName) setUserName(storedName);
+  }, []);
 
   return (
-    <header className="spatial-glass sticky top-3 z-20 mx-4 mt-3 flex h-14 items-center justify-between rounded-2xl px-5">
-      <div className="flex items-center gap-2.5">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1 text-[11px] font-bold text-[#6554F0] shadow-sm">
-          <Sparkles className="h-3.5 w-3.5" /> JYNEX AI Virtual Clinic
+    <header className="w-full rounded-2xl border border-[#DC143C]/30 bg-[#0D0B0E]/95 px-4 sm:px-6 py-3 backdrop-blur-xl shadow-[0_8px_28px_rgba(0,0,0,0.8)] flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DC143C]/40 bg-[#DC143C]/15 px-3 py-1 text-xs font-bold text-[#FF4D6D]">
+          <Sparkles className="h-3.5 w-3.5" />
+          JYNEX AI Virtual Clinic
         </span>
-        <span className="hidden text-xs font-medium text-slate-500 md:inline">
-          Welcome back, <strong className="text-[#18213A]">{user?.name || "Patient"}</strong>
+        <span className="text-xs sm:text-sm text-zinc-400">
+          Welcome back, <strong className="text-white">{userName}</strong>
         </span>
       </div>
 
       <div className="flex items-center gap-3">
-        {/* Language Pill */}
-        <div className="flex items-center gap-1.5 rounded-xl border border-white/80 bg-white/70 px-3 py-1.5 text-xs font-bold text-[#18213A]">
-          <Globe className="h-3.5 w-3.5 text-[#6554F0]" />
+        <div className="relative flex items-center">
+          <Globe className="h-3.5 w-3.5 text-[#FF4D6D] absolute left-3 pointer-events-none" />
           <select
-            value={language}
-            onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-            className="bg-transparent focus:outline-none"
+            value={lang}
+            onChange={(e) => setLang(e.target.value)}
+            className="appearance-none rounded-xl border border-white/10 bg-[#141016] pl-8 pr-7 py-1.5 text-xs font-semibold text-zinc-200 hover:border-[#DC143C]/45 focus:outline-none cursor-pointer"
           >
-            <option value="en">English</option>
-            <option value="hi">हिंदी</option>
-            <option value="gu">ગુજરાતી</option>
+            <option value="English" className="bg-[#0D0B0E]">
+              English
+            </option>
+            <option value="Hindi" className="bg-[#0D0B0E]">
+              हिन्दी
+            </option>
+            <option value="Gujarati" className="bg-[#0D0B0E]">
+              ગુજરાતી
+            </option>
           </select>
+          <ChevronDown className="h-3.5 w-3.5 text-zinc-400 absolute right-2.5 pointer-events-none" />
         </div>
 
-        {/* Notifications Bell */}
-        <div className="relative">
-          <button
-            onClick={() => setShowNotif(!showNotif)}
-            className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/80 bg-white/75 text-[#18213A] hover:bg-white"
-            aria-label="Notifications"
-          >
-            <Bell className="h-4 w-4 text-[#6554F0]" />
-            {unreadCount > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[10px] font-bold text-white">
-                {unreadCount}
-              </span>
-            )}
-          </button>
-
-          {showNotif && (
-            <div className="spatial-glass absolute right-0 mt-2 w-72 rounded-2xl p-3.5 text-xs">
-              <div className="mb-2 flex items-center justify-between border-b border-white/60 pb-2">
-                <span className="font-extrabold text-[#18213A]">Clinic Updates</span>
-                <button
-                  onClick={markAllRead}
-                  className="text-[11px] font-bold text-[#6554F0] hover:underline"
-                >
-                  Mark all read
-                </button>
-              </div>
-              <div className="space-y-2">
-                {(notifications || []).map((n) => (
-                  <div key={n.id} className="rounded-xl bg-white/75 p-2.5">
-                    <p className="font-semibold text-[#18213A]">{n.title}</p>
-                    <p className="mt-0.5 text-[10px] text-slate-400">{n.time}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
+        <button
+          type="button"
+          className="relative flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-[#141016] text-zinc-300 hover:border-[#DC143C]/45 hover:text-white transition cursor-pointer"
+        >
+          <Bell className="h-4 w-4" />
+          <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#DC143C] text-[10px] font-bold text-white shadow-[0_0_10px_rgba(220,20,60,0.8)]">
+            2
+          </span>
+        </button>
       </div>
     </header>
   );
